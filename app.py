@@ -29,9 +29,20 @@ BRAND = ('<div class="hs-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><pat
 
 staff_page = st.Page(staff.page, title="Staff", icon=":material/lock:", url_path="staff")
 
+# Student pages and their addresses (also used below, so a signed-out refresh on any of them shows sign-in)
+STUDENT_PATHS = {"guide": "Guide", "checklist": "Checklist", "wellbeing": "Well-being", "feedback": "Feedback",
+                 "thanks": "Photo wall", "profile": "Profile"}
+
+
+def _sign_in_here():
+    views.login()
+
+
 if student is None:
     login_page = st.Page(views.login, title="Sign in", icon=":material/login:", default=True)
-    page = st.navigation([login_page, staff_page], position="hidden")
+    # Same address as each student page, but showing sign-in. After signing in, the student lands back on that page.
+    holders = [st.Page(_sign_in_here, title=f"Sign in ({t})", url_path=path) for path, t in STUDENT_PATHS.items()]
+    page = st.navigation([login_page, staff_page] + holders, position="hidden")
 else:
     nav.PAGES.update({
         "home": st.Page(views.home, title="Home", icon=":material/home:", default=True),
@@ -51,6 +62,7 @@ if ss.pop("go_staff", False):
     st.switch_page(staff_page)
 
 on_staff_page = page.title == "Staff"
+is_sign_in = page.title.startswith("Sign in")
 ss.current_page = page.title
 if not on_staff_page:
     # The side panel is only for the staff area. On phones Streamlit keeps it for the page menu, so only hide it on wide screens.
