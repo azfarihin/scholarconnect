@@ -6,6 +6,7 @@ Otherwise it falls back to CSV files in a local data/ folder. That is fine for
 testing on your laptop, but on Streamlit Cloud those files are wiped whenever
 the app restarts.
 """
+import json
 import os
 import threading
 
@@ -41,14 +42,25 @@ def secret(key, default=None):
         return default
 
 
+def _service_account():
+    """The Google service account key: either the whole JSON file pasted into
+    `gcp_service_account_json`, or its values under [gcp_service_account]."""
+    raw = secret("gcp_service_account_json")
+    if raw:
+        try:
+            return json.loads(str(raw))
+        except Exception:
+            return {}
+    try:
+        return dict(secret("gcp_service_account", {}) or {})
+    except Exception:
+        return {}
+
+
 def _has_sheets():
     """True only when real Google Sheets details are filled in (not the example placeholders)."""
     url = str(secret("sheet_url", "") or "")
-    acct = secret("gcp_service_account", {}) or {}
-    try:
-        key = str(acct.get("private_key", ""))
-    except Exception:
-        return False
+    key = str(_service_account().get("private_key", ""))
     return bool(url) and "YOUR_SHEET_ID" not in url and "BEGIN PRIVATE KEY" in key and "\n...\n" not in key
 
 
@@ -59,7 +71,7 @@ def backend():
 @st.cache_resource(show_spinner=False)
 def _book():
     import gspread
-    gc = gspread.service_account_from_dict(dict(st.secrets["gcp_service_account"]))
+    gc = gspread.service_account_from_dict(_service_account())
     return gc.open_by_url(st.secrets["sheet_url"])
 
 
