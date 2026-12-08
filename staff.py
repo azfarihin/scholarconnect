@@ -502,6 +502,13 @@ def page():
     b = storage.backend()
     if b != "Google Sheets":
         st.warning(f"Saving to: **{b}**. Data here is wiped when the app restarts on Streamlit Cloud.")
+        why = storage.sheets_problem()
+        if why:
+            st.error(f"Why the Google Sheet isn't connected: {why}")
+    with st.expander("Check the Google Sheet connection"):
+        if st.button("Test the connection"):
+            ok, msg = storage.test_connection()
+            (st.success if ok else st.error)(msg)
     if auth.test_mode():
         st.error("Test mode is ON: sign-in codes show on screen instead of being emailed. Turn it off before students use the site.")
     elif not auth.smtp_ready():
