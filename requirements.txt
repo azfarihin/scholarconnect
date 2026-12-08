@@ -3,3 +3,4 @@ pandas
 pillow
 gspread>=6
 google-auth
+streamlit-js-eval==0.1.7

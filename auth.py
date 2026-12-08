@@ -268,21 +268,46 @@ def sign_out():
     ss.clear_cookie = True
 
 
+def _browser(js, key):
+    """Run a line of JavaScript in the student's browser and get its result back.
+    Used to keep the sign-in in the browser's own storage, which works on Streamlit Cloud
+    (cookies set from the page don't reach the app there)."""
+    try:
+        from streamlit_js_eval import streamlit_js_eval
+    except Exception:
+        return None
+    with st.container(key=f"jsbridge_{key}"):
+        return streamlit_js_eval(js_expressions=js, key=key)
+
+
 def current_user():
-    """Who is signed in on this device, or None. Also writes/clears the cookie when needed."""
+    """Who is signed in on this device, or None. Also remembers / forgets the sign-in in the browser."""
     ss = st.session_state
     if ss.get("clear_cookie"):
         _set_cookie("", 0)
+        _browser(f"localStorage.removeItem({json.dumps(COOKIE)}); 'cleared'", f"ls_clear_{ss.get('_ls_n', 0)}")
         ss.clear_cookie = False
     if ss.get("pending_cookie"):
-        _set_cookie(ss.pending_cookie, COOKIE_DAYS * 86400)
+        tok = ss.pending_cookie
+        _set_cookie(tok, COOKIE_DAYS * 86400)
+        ss._ls_n = ss.get("_ls_n", 0) + 1
+        ss._ls_saving = (tok, f"ls_save_{ss._ls_n}")
         ss.pending_cookie = None
+    if ss.get("_ls_saving"):
+        tok, key = ss._ls_saving
+        done = _browser(f"localStorage.setItem({json.dumps(COOKIE)}, {json.dumps(tok)}); 'saved'", key)
+        if done == "saved":
+            ss._ls_saving = None
     if not ss.get("user") and not ss.get("signed_out"):
         token = None
         try:
             token = st.context.cookies.get(COOKIE)
         except Exception:
             pass
+        if not token:
+            # Ask the browser. The first time the page loads this is still on its way (None);
+            # Streamlit reruns the page as soon as the browser answers.
+            token = _browser(f"localStorage.getItem({json.dumps(COOKIE)}) || ''", "ls_read") or None
         email = read_token(token) if token else None
         if email:
             ss.user = email

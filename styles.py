@@ -27,6 +27,9 @@ mark{background:var(--file-soft);color:inherit;border-radius:3px;padding:0 2px}
 /* keep the Staff page out of the student menu (staff go to /staff directly) */
 header a[href$="/staff"], [data-testid="stSidebar"] a[href$="/staff"], [data-testid="stSidebarNav"] li:has(a[href$="/staff"]){display:none !important}
 
+/* invisible helpers that remember the sign-in in the browser */
+[class*="st-key-jsbridge_"]{position:absolute !important;width:0 !important;height:0 !important;overflow:hidden !important;margin:0 !important;padding:0 !important}
+
 /* brand */
 .hs-brand{display:flex;align-items:center;gap:.5rem;font-family:var(--f-display);font-weight:800;font-size:1.2rem;color:var(--ink);margin-bottom:.25rem}
 .hs-brand svg{width:1.9rem;height:1.9rem;flex:none}
