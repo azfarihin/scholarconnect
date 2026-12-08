@@ -559,8 +559,8 @@
   {
    "date": "3 Nov 2026",
    "title": "Orientation is on 30 January",
-   "body": "Help us plan lunch. Vote in the poll on the Feedback page.",
-   "go": "feedback"
+   "body": "",
+   "go": ""
   },
   {
    "date": "1 Nov 2026",
@@ -593,9 +593,9 @@
  ],
  "POLLS": [
   {
-   "id": "lunch",
-   "title": "Orientation lunch",
-   "q": "Which local dish would you like to try first?",
+   "id": "dish",
+   "title": "A melting pot of cultures and food",
+   "q": "Singapore is known for its mix of cultures, and the food that comes with it. Which local dish would you like to try first?",
    "opts": [
     "Chicken rice",
     "Nasi lemak",
@@ -610,14 +610,14 @@
    ]
   },
   {
-   "id": "weekend",
-   "title": "First weekend activity",
-   "q": "Which hostel activity would you join first?",
+   "id": "sg_activity",
+   "title": "Exploring Singapore",
+   "q": "Which activity would you be most keen to try out in Singapore?",
    "opts": [
-    "Movie night",
-    "Futsal",
-    "Board games",
-    "Cooking class"
+    "Gardens by the Bay",
+    "A hawker centre food trail",
+    "A day at Sentosa",
+    "Exploring Chinatown and Little India"
    ],
    "base": [
     16,
@@ -647,8 +647,10 @@
       "Arrival",
       "Packing list",
       "Phone line",
-      "FAQ"
-     ]
+      "FAQ",
+      "Others"
+     ],
+     "other": "If Others, which part of the site helped you most?"
     },
     {
      "type": "long",
@@ -689,13 +691,9 @@
    "when": "Always open",
    "fields": [
     {
-     "type": "short",
-     "label": "What is one thing we should add to this site?",
-     "req": true
-    },
-    {
      "type": "long",
-     "label": "Anything else?"
+     "label": "Do you have any other feedback for us?",
+     "req": true
     }
    ]
   }

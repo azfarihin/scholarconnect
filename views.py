@@ -88,12 +88,7 @@ def search_box():
     q = st.text_input("Search", placeholder="Try: SIM card, luggage, stay out…", key="q", label_visibility="collapsed")
     q = q.strip()
     if len(q) < 2:
-        st.caption("Popular searches")
-        cols = st.columns(2)
-        for k, s in enumerate(C.SEARCH_SUGGESTIONS):
-            if cols[k % 2].button(s, key=f"sugg_{k}", width="stretch"):
-                st.session_state.q = s
-                st.rerun()
+        st.caption("Type a word, like SIM, hostel or money.")
         return
     if st.session_state.get("_last_q") != q:
         st.session_state._last_q = q
@@ -242,7 +237,7 @@ def home():
             after = "".join(f'<div><time>{short_date(e["d"])}</time><span>{esc(e["title"])}</span></div>' for e in upcoming[1:3])
             more = link_html(n.get("link"), "Read more")
             with st.container(key="card_next"):
-                label("Next up", "sample dates" if ev_sample else "")
+                label("Next up")
                 html(f"""<div class="next"><div class="cal"><div class="cal-m">{n['d'].strftime('%b').upper()}</div>
                 <div class="cal-d">{n['d'].day}</div><div class="cal-w">{n['d'].strftime('%a')}</div></div>
                 <div><h3>{esc(n['title'])}</h3><span class="count">{when}</span>
@@ -274,12 +269,12 @@ def home():
             pinned = a.get("pinned", "").strip().lower() == "yes"
             go = link_html(a.get("link"), "Go to it")
             cards += (f'<article class="ann {"pinned" if pinned else ""}">{"<span class=stamp>MUST READ</span>" if pinned else ""}'
-                      f'<time>{esc(a["date"])}</time><h3>{esc(a["title"])}</h3><p>{esc(a["body"])}</p>{go}</article>')
+                      f'<time>{esc(a["date"])}</time><h3>{esc(a["title"])}</h3>{("<p>" + esc(a["body"]) + "</p>") if str(a.get("body") or "").strip() else ""}{go}</article>')
         html(f'<div class="anns">{cards}</div>')
 
     if evs:
         st.write("")
-        label("Your journey at a glance", "sample dates" if ev_sample else "")
+        label("Your journey at a glance")
         nxt = upcoming[0] if upcoming else None
         items = "".join(f'<li class="{"done" if e["d"] < t else ""} {"is-next" if e is nxt else ""}"><time>{esc(e.get("label") or short_date(e["d"]))}</time><span>{esc(e["title"])}</span></li>' for e in evs)
         html(f'<div class="tl-wrap"><ol class="tl">{items}</ol></div>')
@@ -456,6 +451,10 @@ def feedback():
                                      help=f"1 = {fl['lo']}, 5 = {fl['hi']}")
                     elif fl["type"] == "choice":
                         v = st.radio(fl["label"] + req, fl["opts"], index=None, key=key)
+                        if fl.get("other"):
+                            extra = st.text_input(fl["other"], key=key + "_other", max_chars=200).strip()
+                            if extra:
+                                v = f"Others: {extra}" if v in (None, "Others") else f"{v} (also: {extra})"
                     elif fl["type"] == "short":
                         v = st.text_input(fl["label"] + req, key=key)
                     else:

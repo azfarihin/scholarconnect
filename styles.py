@@ -25,6 +25,8 @@ a{color:var(--blue)}
 mark{background:var(--file-soft);color:inherit;border-radius:3px;padding:0 2px}
 
 /* keep the Staff page out of the student menu (staff go to /staff directly) */
+.wall-rules{background:#FFF6D6;border:2px dashed #C8423B;border-radius:10px;padding:.7rem 1rem;margin:0 0 1rem;color:#1E2B45;font-size:.95rem}
+[data-testid="stToolbarActions"], .stAppDeployButton, [data-testid="stAppDeployButton"]{display:none !important}
 header a[href$="/staff"], [data-testid="stSidebar"] a[href$="/staff"], [data-testid="stSidebarNav"] li:has(a[href$="/staff"]){display:none !important}
 
 /* invisible helpers that remember the sign-in in the browser */

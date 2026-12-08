@@ -267,6 +267,22 @@ def upsert(name, key, row):
     read.clear()
 
 
+def delete_rows(name, key, value):
+    """Delete the row(s) whose `key` column equals value."""
+    cols = TABLES[name]
+    target = str(value)
+    with _lock:
+        if _has_sheets():
+            ws = _worksheet(name)
+            keys = ws.col_values(cols.index(key) + 1)
+            for r in sorted((i + 1 for i, k in enumerate(keys) if i > 0 and k == target), reverse=True):
+                ws.delete_rows(r)
+        else:
+            df = _read_raw(name)
+            df[df[key] != target].to_csv(_csv(name), index=False)
+    read.clear()
+
+
 def content(name, defaults):
     """Staff-editable content: the saved table, or the starting samples if nothing is saved yet."""
     try:

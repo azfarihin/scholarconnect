@@ -57,6 +57,36 @@ def all_posts():
     return df
 
 
+def delete_post(note_id):
+    storage.delete_rows("notes", "note_id", note_id)
+
+
+def delete_button(post, key, label="Delete"):
+    """A delete button that asks 'Are you sure?' first. Returns True once the post is deleted."""
+    ss = st.session_state
+    nid = post["note_id"]
+    if ss.get("confirm_delete") == nid:
+        st.warning("Delete this post for good? This can't be undone.")
+        a, b = st.columns(2)
+        if a.button("Yes, delete", key=f"yes_{key}", type="primary"):
+            if blocked():
+                return False
+            try:
+                delete_post(nid)
+            except Exception:
+                st.error("It couldn't be deleted just now. Please try again in a minute.")
+                return False
+            ss.confirm_delete = None
+            return True
+        if b.button("Cancel", key=f"no_{key}"):
+            ss.confirm_delete = None
+            st.rerun()
+    elif st.button(label, key=f"del_{key}", icon=":material/delete:", type="tertiary"):
+        ss.confirm_delete = nid
+        st.rerun()
+    return False
+
+
 def approved_posts():
     df = all_posts()
     return df[df["approved"].str.lower() == "yes"].iloc[::-1].to_dict("records")
@@ -188,6 +218,7 @@ def page():
     html("""<h1 class="hs-h1">Photo wall</h1>
     <p class="hs-lede" style="margin-bottom:1rem">Share a photo, or say thanks to someone who helped you settle in:
     hostel staff, a Teacher Mentor, a senior or a friend.</p>""")
+    html("""<div class="wall-rules"><b>Keep it kind and appropriate.</b> Anything inappropriate will be taken down.</div>""")
 
     ss = st.session_state
     with st.container(key="card_noteform"):
@@ -231,6 +262,20 @@ def page():
                     except Exception:
                         st.error("Your post couldn't be saved just now. Please try again in a minute.")
 
+    me = (my_email() or "").strip().lower()
+    mine = all_posts()
+    mine = mine[mine["email"].str.strip().str.lower() == me].iloc[::-1].to_dict("records") if me else []
+    if mine:
+        st.write("")
+        with st.expander(f"My posts ({len(mine)})"):
+            status = {"yes": "On the wall", "no": "Waiting for approval", "hidden": "Taken down"}
+            for p in mine:
+                with st.container(border=True):
+                    st.caption(status.get(p.get("approved", "").lower(), ""))
+                    st.write((p.get("message") or "").strip() or "(photo)")
+                    if delete_button(p, f"mine_{p['note_id']}"):
+                        st.rerun()
+
     posts = approved_posts()
     samples = not posts
     st.write("")
@@ -246,6 +291,9 @@ def page():
                 to = f'<span class="to">To {esc(p["to"])},</span>' if p.get("to") else ""
                 frm = f'<span class="from">– {esc(p["from"])}</span>' if p.get("from") else ""
                 html(f'<div class="note-body">{to}{esc(p.get("message", ""))}{frm}</div>')
+                if not samples and me and p.get("email", "").strip().lower() == me:
+                    if delete_button(p, f"wall_{p['note_id']}", "Delete my post"):
+                        st.rerun()
 
     # downloads
     st.write("")

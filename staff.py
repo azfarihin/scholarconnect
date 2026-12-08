@@ -301,6 +301,8 @@ def _set_post(post, status):
 
 def wall_section():
     st.subheader("Photo wall")
+    st.caption("Show on wall: students can see it. Hide: takes it off the wall but keeps it here. "
+               "Delete for good: removes it completely.")
     df = wall.all_posts()
     tabs = st.tabs(["Waiting for approval", "On the wall", "Hidden", "Download"])
     groups = {"no": tabs[0], "yes": tabs[1], "hidden": tabs[2]}
@@ -328,6 +330,8 @@ def wall_section():
                             st.rerun()
                         if status != "hidden" and b[1].button("Hide", key=f"hide_{p['note_id']}"):
                             _set_post(p, "hidden")
+                            st.rerun()
+                        if wall.delete_button(p, f"staff_{p['note_id']}", "Delete for good"):
                             st.rerun()
     with tabs[3]:
         posts = wall.approved_posts()
