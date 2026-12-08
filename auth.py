@@ -102,7 +102,7 @@ def _demo_student(email):
     if email not in demo:
         return None
     return {"email": email, "name": demo[email], "preferred_name": demo[email], "status": "active",
-            "nationality": "", "school_level": "", "school": "", "hostel": "", "scholarship_type": "", "stage_override": ""}
+            "nationality": "", "school_level": "", "school": "", "hostel": "", "scholarship_type": "", "stage": ""}
 
 
 # ---------------- rate limits (shared by everyone using the app) ----------------
@@ -171,7 +171,12 @@ def start(email, purpose="signin"):
         wait = int(RESEND_SECONDS - (time.time() - pending["sent"]))
         return False, f"Please wait {wait} seconds before asking for another code."
 
-    send_to_real = purpose != "signin" or find_student(email) is not None
+    if purpose == "signin":
+        send_to_real = find_student(email) is not None
+    elif purpose == "staff":
+        send_to_real = email in staff_emails()
+    else:
+        send_to_real = True
     code = f"{pysecrets.randbelow(10**6):06d}"
     ss.otp = {"email": email, "hash": _hash(code, email), "sent": time.time(),
               "expires": time.time() + CODE_MINUTES * 60, "tries": 0, "purpose": purpose,
@@ -189,11 +194,11 @@ def start(email, purpose="signin"):
     return True, ""
 
 
-def verify(code):
+def verify(code, purpose=None):
     """Check the code the person typed. Returns (email or None, message)."""
     ss = st.session_state
     p = ss.get("otp")
-    if not p:
+    if not p or (purpose and p.get("purpose") != purpose):
         return None, "Ask for a code first."
     code = re.sub(r"\D", "", code or "")
     if time.time() > p["expires"]:
@@ -291,28 +296,30 @@ def current_user():
 
 
 # ---------------- staff ----------------
-def staff_check(email, password):
-    """Staff sign in with email + password from [staff_accounts] in secrets,
-    or with just admin_password if no staff accounts are set."""
-    accounts = storage.secret("staff_accounts", {}) or {}
+def staff_emails():
+    """Staff who can sign in with an email code: `staff_emails` in the secrets
+    (and, for older settings, the emails under [staff_accounts])."""
+    out = set()
     try:
-        accounts = {clean(k): str(v) for k, v in dict(accounts).items()}
+        out |= {clean(e) for e in (storage.secret("staff_emails", []) or [])}
     except Exception:
-        accounts = {}
-    if accounts:
-        want = accounts.get(clean(email))
-        return bool(want) and hmac.compare_digest(want, password or "")
+        pass
+    try:
+        out |= {clean(k) for k in dict(storage.secret("staff_accounts", {}) or {})}
+    except Exception:
+        pass
+    return {e for e in out if e}
+
+
+def staff_uses_code():
+    return bool(staff_emails())
+
+
+def staff_check(password):
+    """Password sign-in for local testing only (admin_password), used when no staff emails are set."""
     pw = storage.secret("admin_password")
     return bool(pw) and hmac.compare_digest(str(pw), password or "")
 
 
-def staff_uses_email():
-    accounts = storage.secret("staff_accounts", {}) or {}
-    try:
-        return bool(dict(accounts))
-    except Exception:
-        return False
-
-
 def staff_configured():
-    return staff_uses_email() or bool(storage.secret("admin_password"))
+    return staff_uses_code() or bool(storage.secret("admin_password"))

@@ -15,14 +15,18 @@ import streamlit as st
 # New columns are always added at the end, so older saved tables still line up.
 TABLES = {
     "students": ["email", "name", "preferred_name", "nationality", "school_level", "school", "hostel",
-                 "scholarship_type", "status", "stage_override"],
+                 "scholarship_type", "status", "stage"],
     "progress": ["email", "ticks", "updated_at"],
     "feedback": ["submitted_at", "response_id", "form_id", "form_title", "question", "answer", "email"],
+    "site_feedback": ["submitted_at", "email", "page", "rating", "message", "status", "found", "looking_for", "device"],
     "poll_votes": ["voted_at", "poll_id", "option", "session"],
-    "notes": ["created_at", "to", "message", "from", "approved", "email"],
-    "announcements": ["date", "title", "body", "link", "pinned"],
+    # Photos are stored as compressed text split over three cells (Google Sheets limits each cell to 50,000 characters).
+    "notes": ["created_at", "to", "message", "from", "approved", "email", "note_id", "photo_a", "photo_b", "photo_c"],
+    "announcements": ["date", "title", "body", "link", "pinned", "stages"],
+    "nudges": ["message", "item_id", "stages", "active"],
     "events": ["date", "label", "title", "link"],
-    "stages": ["name", "start", "end"],
+    "stage_log": ["changed_at", "staff", "email", "name", "from_stage", "to_stage"],
+    "activity": ["ts", "email", "page", "action", "detail"],
 }
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -96,20 +100,42 @@ def read(name):
     return _read_raw(name)
 
 
-def append(name, rows):
-    """Add one row (dict) or several rows (list of dicts) to a table."""
-    if isinstance(rows, dict):
-        rows = [rows]
+def _append_raw(name, rows, sheets):
     cols = TABLES[name]
     values = [[str(r.get(c, "")) for c in cols] for r in rows]
     with _lock:
-        if _has_sheets():
+        if sheets:
             _worksheet(name).append_rows(values, value_input_option="RAW")
         else:
             os.makedirs(DATA_DIR, exist_ok=True)
             df = pd.concat([_read_raw(name), pd.DataFrame(values, columns=cols)], ignore_index=True)
             df.to_csv(_csv(name), index=False)
+
+
+def append(name, rows):
+    """Add one row (dict) or several rows (list of dicts) to a table."""
+    if isinstance(rows, dict):
+        rows = [rows]
+    _append_raw(name, rows, _has_sheets())
     read.clear()
+
+
+def append_later(name, rows):
+    """Add rows in the background so the page doesn't wait (used for activity tracking).
+    If saving fails, the page carries on and the row is skipped."""
+    if isinstance(rows, dict):
+        rows = [rows]
+    sheets = _has_sheets()
+    if sheets:
+        _book()  # open the Sheet now, while Streamlit is still running this page
+
+    def work():
+        try:
+            _append_raw(name, rows, sheets)
+        except Exception:
+            pass
+
+    threading.Thread(target=work, daemon=True).start()
 
 
 def replace(name, df):
