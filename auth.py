@@ -33,7 +33,9 @@ COOKIE_DAYS = 30
 CODE_MINUTES = 10
 MAX_TRIES = 5
 RESEND_SECONDS = 60
-MAX_CODES_PER_HOUR = 5
+MAX_CODES_PER_HOUR = 10
+STAFF_KEY = "sc_staff"
+STAFF_DAYS = 7
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -107,12 +109,12 @@ def _demo_student(email):
 
 # ---------------- rate limits (shared by everyone using the app) ----------------
 @st.cache_resource(show_spinner=False)
-def _sent_log():
+def _code_log():
     return {"lock": threading.Lock(), "sent": {}}
 
 
 def _allowed_to_send(email):
-    log = _sent_log()
+    log = _code_log()
     now = time.time()
     with log["lock"]:
         recent = [t for t in log["sent"].get(email, []) if now - t < 3600]
@@ -228,8 +230,8 @@ def _unb64(s):
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4)).decode()
 
 
-def make_token(email):
-    exp = int(time.time()) + COOKIE_DAYS * 86400
+def make_token(email, days=COOKIE_DAYS):
+    exp = int(time.time()) + days * 86400
     body = f"{_b64(email)}.{exp}"
     sig = hmac.new(_key(), body.encode(), hashlib.sha256).hexdigest()[:32]
     return f"{body}.{sig}"
@@ -352,3 +354,43 @@ def staff_check(password):
 
 def staff_configured():
     return staff_uses_code() or bool(storage.secret("admin_password"))
+
+
+# ---------------- staff staying signed in ----------------
+def staff_remember(email):
+    """Call after a staff member signs in: keeps them signed in on this browser for STAFF_DAYS."""
+    ss = st.session_state
+    ss.staff_signed_out = False
+    ss._staff_n = ss.get("_staff_n", 0) + 1
+    ss._staff_saving = (make_token("staff:" + clean(email), STAFF_DAYS), f"ls_staff_save_{ss._staff_n}")
+
+
+def staff_forget():
+    ss = st.session_state
+    ss.staff_ok = False
+    ss.staff_email = None
+    ss.preview = None
+    ss.staff_signed_out = True
+    ss._staff_n = ss.get("_staff_n", 0) + 1
+    ss._staff_clearing = f"ls_staff_clear_{ss._staff_n}"
+
+
+def restore_staff():
+    """On the staff page: save / clear / read the staff sign-in kept in this browser."""
+    ss = st.session_state
+    if ss.get("_staff_clearing"):
+        done = _browser(f"localStorage.removeItem({json.dumps(STAFF_KEY)}); 'cleared'", ss._staff_clearing)
+        if done == "cleared":
+            ss._staff_clearing = None
+    if ss.get("_staff_saving"):
+        tok, key = ss._staff_saving
+        done = _browser(f"localStorage.setItem({json.dumps(STAFF_KEY)}, {json.dumps(tok)}); 'saved'", key)
+        if done == "saved":
+            ss._staff_saving = None
+    if ss.get("staff_ok") or ss.get("staff_signed_out") or not staff_uses_code():
+        return
+    token = _browser(f"localStorage.getItem({json.dumps(STAFF_KEY)}) || ''", "ls_staff_read") or ""
+    who = read_token(token) if token else None
+    if who and who.startswith("staff:") and who[6:] in staff_emails():
+        ss.staff_ok = True
+        ss.staff_email = who[6:]

@@ -474,6 +474,7 @@ def _staff_sign_in():
             ss.staff_ok = True
             ss.staff_email = email
             ss.staff_step = None
+            auth.staff_remember(email)
             st.rerun()
         else:
             st.error(err)
@@ -495,6 +496,7 @@ def page():
         st.warning("Staff sign-in isn't set up yet. Add the staff emails (staff_emails) to the app's secrets. See README.md.")
         return
     ss = st.session_state
+    auth.restore_staff()   # keeps staff signed in across refreshes on this browser
     if not ss.get("staff_ok"):
         _staff_sign_in()
         return
@@ -516,12 +518,17 @@ def page():
 
     with st.sidebar:
         st.markdown(f"**Staff area**  \n{ss.get('staff_email', 'staff')}")
+        # Remember the section in the address, so a refresh stays on it
+        if "staff_section" not in ss:
+            want = st.query_params.get("s", "")
+            ss.staff_section = next((x for x in SECTIONS if x.lower().replace(" ", "-").replace("&", "and") == want), SECTIONS[0])
         section = st.radio("Go to", SECTIONS, format_func=lambda s: f"{ICONS[s]}  {s}", key="staff_section",
                            label_visibility="collapsed")
+        st.query_params["s"] = section.lower().replace(" ", "-").replace("&", "and")
         st.divider()
         if st.button("Sign out of staff", width="stretch"):
-            ss.staff_ok = False
-            ss.preview = None
+            auth.staff_forget()
+            st.query_params.clear()
             st.rerun()
 
     {"Today": today_section, "Students": students_section, "Move stages": move_section,
