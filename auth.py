@@ -168,6 +168,10 @@ def start(email, purpose="signin"):
     ss = st.session_state
     pending = ss.get("otp")
     if pending and pending["email"] == email and time.time() - pending["sent"] < RESEND_SECONDS:
+        if pending.get("purpose") == purpose and time.time() < pending["expires"]:
+            # A code is already on its way: go to the code box instead of blocking.
+            wait = int(RESEND_SECONDS - (time.time() - pending["sent"]))
+            return True, f"Your code is on its way. Use the code in your email (you can ask for a new one in {wait} seconds)."
         wait = int(RESEND_SECONDS - (time.time() - pending["sent"]))
         return False, f"Please wait {wait} seconds before asking for another code."
 

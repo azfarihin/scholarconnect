@@ -480,7 +480,7 @@ def _staff_sign_in():
     c1, c2 = st.columns(2)
     if c1.button("Send a new code", width="stretch"):
         ok, msg = auth.start(ss.get("staff_to", ""), purpose="staff")
-        (st.success if ok else st.error)("New code sent." if ok else msg)
+        (st.info if ok and msg else st.success if ok else st.error)(msg or "New code sent. Use the newest code.")
     if c2.button("Use a different email", width="stretch"):
         ss.staff_step = None
         ss.pop("otp", None)
