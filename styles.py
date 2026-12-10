@@ -15,7 +15,7 @@ CSS = """
 }
 html, body, .stApp, [data-testid="stMarkdownContainer"], .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button{font-family:var(--f-body)}
 .stApp h1, .stApp h2, .stApp h3, .stApp h4{font-family:var(--f-display) !important;color:var(--ink);letter-spacing:0}
-.block-container{max-width:66rem;padding-top:4rem;padding-bottom:6rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.block-container{max-width:66rem;padding-top:4rem;padding-bottom:9rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 @media (min-width:768px){.block-container{padding-left:2.5rem;padding-right:2.5rem}}
 .block-container:has(.st-key-staffwrap){max-width:100rem}
 /* reading width for long text */
@@ -218,7 +218,7 @@ header a[href$="/staff"], [data-testid="stSidebar"] a[href$="/staff"], [data-tes
   [data-testid="stExpandSidebarButton"]::after{content:"Menu";font-weight:700;font-size:.9rem;color:#fff}
 }
 .contact-mail{font-weight:700;word-break:break-all}
-.st-key-fab{position:fixed !important;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1000;width:auto !important}
+.st-key-fab{position:fixed !important;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:1000;width:auto !important}
 .st-key-fab button{box-shadow:0 4px 14px var(--shadow);background:var(--ink) !important;border:0 !important;color:#fff !important}
 @media (max-width:640px){.st-key-fab button p{font-size:.85rem}}
 
