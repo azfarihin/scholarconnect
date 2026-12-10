@@ -1,0 +1,43 @@
+# Visits the ScholarConnect site every 4 hours so Streamlit never puts it to sleep.
+# If it has fallen asleep anyway, this clicks the wake-up button.
+# To test it by hand: GitHub > Actions > "Keep the site awake" > Run workflow.
+name: Keep the site awake
+
+on:
+  schedule:
+    - cron: "17 */4 * * *"   # every 4 hours
+  workflow_dispatch:          # lets you run it by hand
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install a browser
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Visit the site
+        env:
+          SITE_URL: https://scholarconnect.streamlit.app/
+        run: |
+          python - <<'PY'
+          import os, re
+          from playwright.sync_api import sync_playwright
+          url = os.environ["SITE_URL"]
+          with sync_playwright() as p:
+              page = p.chromium.launch().new_page()
+              page.goto(url, timeout=120000)
+              page.wait_for_timeout(15000)
+              wake = page.get_by_role("button", name=re.compile("get this app back up", re.I))
+              if wake.count():
+                  print("The site was asleep. Waking it up...")
+                  wake.first.click()
+                  page.wait_for_timeout(90000)
+              else:
+                  print("The site is awake.")
+              page.wait_for_timeout(15000)
+          PY

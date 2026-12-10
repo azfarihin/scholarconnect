@@ -25,6 +25,12 @@ a{color:var(--blue)}
 mark{background:var(--file-soft);color:inherit;border-radius:3px;padding:0 2px}
 
 /* keep the Staff page out of the student menu (staff go to /staff directly) */
+.wall-empty{background:var(--paper);border:2px dashed var(--rule);border-radius:12px;padding:1.4rem;text-align:center;color:var(--ink-soft)}
+[class*="st-key-card_wbg_"]{background:var(--paper);border-top:6px solid var(--file);border-radius:0 0 1rem 1rem;padding:1rem 1.1rem;box-shadow:0 1px 3px var(--shadow);height:100%}
+[class*="st-key-card_wbg_"] h4{font-family:var(--f-display);font-size:1.1rem;margin:0 0 .3rem;padding:0;color:var(--ink)}
+[class*="st-key-card_wbg_"] h4 [data-testid="stIconMaterial"]{color:var(--stamp)}
+.wb-tips{margin:0;padding-left:1.1rem}.wb-tips li{margin:.25rem 0;line-height:1.45}
+.help a{color:inherit;text-decoration:none}
 .wall-rules{background:#FFF6D6;border:2px dashed #C8423B;border-radius:10px;padding:.7rem 1rem;margin:0 0 1rem;color:#1E2B45;font-size:.95rem}
 [data-testid="stToolbarActions"], .stAppDeployButton, [data-testid="stAppDeployButton"]{display:none !important}
 header a[href$="/staff"], [data-testid="stSidebar"] a[href$="/staff"], [data-testid="stSidebarNav"] li:has(a[href$="/staff"]){display:none !important}
@@ -204,6 +210,14 @@ header a[href$="/staff"], [data-testid="stSidebar"] a[href$="/staff"], [data-tes
 .st-key-previewbar button{background:var(--file) !important;color:var(--file-ink) !important;border:0 !important}
 
 /* feedback button fixed at the bottom right */
+/* phones */
+@media (max-width:640px){
+  .hs-h1{font-size:1.75rem !important;line-height:1.15 !important}
+  [data-testid="stExpandSidebarButton"]{background:var(--ink) !important;color:#fff !important;border-radius:999px !important;padding:.35rem .8rem !important;width:auto !important;height:auto !important;gap:.3rem}
+  [data-testid="stExpandSidebarButton"] *{color:#fff !important}
+  [data-testid="stExpandSidebarButton"]::after{content:"Menu";font-weight:700;font-size:.9rem;color:#fff}
+}
+.contact-mail{font-weight:700;word-break:break-all}
 .st-key-fab{position:fixed !important;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:1000;width:auto !important}
 .st-key-fab button{box-shadow:0 4px 14px var(--shadow);background:var(--ink) !important;border:0 !important;color:#fff !important}
 @media (max-width:640px){.st-key-fab button p{font-size:.85rem}}

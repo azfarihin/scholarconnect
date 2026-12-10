@@ -107,7 +107,7 @@
     },
     {
      "h": "Opening of Bank Account and Allowance",
-     "html": "<p>Your school will share more information with you regarding bank account opening. You will need your passport (and Identity Card for Malaysians) when you open a savings account.</p><p>Opening the bank account and crediting of allowance will take at least 8 weeks. Please bring approximately SGD700 for the initial expenses, such as textbooks, school uniforms, hostel deposit and other necessities.</p>"
+     "html": "<p>Your school will share more information with you regarding bank account opening.</p><p>Scholars should have the following documents for bank account opening:</p><ol><li>Passport / Identity Card (for Malaysians)</li><li>In-principle approval (IPA) letter</li><li>Letter from school indicating the following:<ul><li>Scholar's full name</li><li>Scholar's passport number/FIN</li><li>Singapore residential address of the scholar (i.e. boarding school/hostel address)</li></ul></li></ol><p>Opening the bank account and crediting of allowance will take at least 8 weeks. Please bring approximately SGD700 for the initial expenses, such as textbooks, school uniforms, hostel deposit and other necessities.</p>"
     }
    ]
   },
@@ -207,7 +207,7 @@
    "sections": [
     {
      "h": null,
-     "html": "<p>MOE will provide a mobile eSIM card for your use. You do not need to purchase a separate SIM card in Singapore.</p>\n      <p class=\"callout\">Around late October 2026, the mobile service provider will email you the eSIM card and activation instructions.</p>\n      <p>You will need a phone that is compatible with the eSIM to activate it successfully. If you encounter issues with activation or do not have a compatible phone that can install eSIM, please inform your hostel staff after arrival so they can assist to provide you with a physical SIM card instead.</p>\n      <p>Please note that the eSIM has a validity period of <b>30 days</b> upon activation. You must retain your mobile number as it will be required for bank account opening and general communication purposes. To continue using the mobile service, you will need to top up your mobile plan every 30 days. Top-ups can be done at the mobile service provider physical shops, selected retailers at 7-Eleven, Cheers, and FairPrice outlets. Please refer to the list <a href=\"https://www.m1.com.sg/content/dam/M1/files/business/maxx/Retailers.pdf\" target=\"_blank\" rel=\"noopener\">here</a> to find the nearest shop.</p>\n      <p>If you have any queries or need to request a replacement eSIM or SIM card, you should email directly to <span class=\"copy\"><code>m1mktmaxxcorp@m1.com.sg</code><button type=\"button\" data-copy=\"m1mktmaxxcorp@m1.com.sg\">Copy</button></span>. As part of the verification process, when emailing the mobile service provider, you should use the same email that you registered with us when you first arrived and where you received your eSIM.</p>"
+     "html": "<p>MOE will provide a mobile eSIM card for your use, with a 1-month mobile subscription plan as part of a welcome package. You do not need to purchase a separate SIM card in Singapore.</p>\n      <p class=\"callout\">Around January 2027, the mobile service provider will email you the eSIM card and activation instructions.</p>\n      <p>You will need a phone that is compatible with the eSIM to activate it successfully. If you encounter issues with activation or do not have a compatible phone that can install eSIM, please inform your hostel staff after arrival so they can assist to provide you with a physical SIM card instead.</p>\n      <p>Please note that the eSIM has a validity period of <b>30 days</b> upon activation. You must retain your mobile number as it will be required for bank account opening and general communication purposes. To continue using the mobile service, you will need to top up your mobile plan every 30 days. Top-ups can be done at the mobile service provider physical shops, selected retailers at 7-Eleven, Cheers, and FairPrice outlets. Please refer to the list <a href=\"https://www.m1.com.sg/content/dam/M1/files/business/maxx/Retailers.pdf\" target=\"_blank\" rel=\"noopener\">here</a> to find the nearest shop.</p>\n      <p>If you have any queries or need to request a replacement eSIM or SIM card, you should email directly to <span class=\"copy\"><code>m1mktmaxxcorp@m1.com.sg</code><button type=\"button\" data-copy=\"m1mktmaxxcorp@m1.com.sg\">Copy</button></span>. As part of the verification process, when emailing the mobile service provider, you should use the same email that you registered with us when you first arrived and where you received your eSIM.</p>"
     }
    ]
   },
@@ -373,22 +373,22 @@
  ],
  "TIPS": [
   "Stay physically active, eat nutritious food and get enough sleep.",
+  "Singapore is hot and humid. Shower at least once a day.",
   "Wash your clothes well and change them daily.",
-  "Approach your teachers, peers or a school counsellor for help when necessary.",
   "Always be mindful of being neat in appearance and appropriately attired.",
   "Stay connected with friends and family.",
-  "Set specific goals that you want to achieve.",
-  "Singapore is hot and humid. Shower at least once a day.",
   "Make new friends by participating in activities organised for you.",
+  "Approach your teachers, peers or a school counsellor for help when necessary.",
+  "Set specific goals that you want to achieve.",
   "Learn ways to manage your time well."
  ],
  "RESOURCES": [
   {
-   "h": "Managing your time and academic demands",
+   "h": "Time management and prioritisation",
    "links": [
     [
-     "https://www.how-to-study.com",
-     "www.how-to-study.com"
+     "https://www.digitalforlife.gov.sg/learn/resources/all-resources/tips-for-youth-on-screen-time-use",
+     "Screen Time for Youths: Tips for Youth on Screen Time Use"
     ]
    ]
   },
@@ -396,29 +396,42 @@
    "h": "Self-care tools and resources",
    "links": [
     [
-     "https://www.healthhub.sg/programmes/186/mindsg/discover",
-     "www.healthhub.sg/programmes/186/mindsg/discover"
+     "https://www.healthhub.sg/programmes/mindsg",
+     "healthhub.sg/mindsg"
+    ],
+    [
+     "https://www.mindline.sg",
+     "www.mindline.sg"
     ]
    ]
   },
   {
-   "h": "Peer Support",
+   "h": "Peer support",
    "links": [
     [
-     "https://www.youthopia.sg",
-     "www.youthopia.sg"
+     "https://mindline.sg/grovve",
+     "Discover grovve: Your Safe Space for Self-Care & Growth"
     ],
     [
-     "https://www.pa.gov.sg/our-programmes/youth",
-     "www.pa.gov.sg/our-programmes/youth"
+     "https://www.instagram.com/ycs.projectreground/",
+     "Re:ground @ Dungeon"
+    ]
+   ]
+  },
+  {
+   "h": "Connect with other youths!",
+   "links": [
+    [
+     "https://www.instagram.com/nycsg",
+     "National Youth Council S'pore (@nycsg)"
     ],
     [
-     "https://www.nyc.gov.sg",
-     "www.nyc.gov.sg"
+     "https://www.instagram.com/paym.youths",
+     "PA Youth Movement (@paym.youths)"
     ],
     [
-     "https://www.youthcorps.gov.sg",
-     "www.youthcorps.gov.sg"
+     "https://www.instagram.com/youthcorpssg/",
+     "Youth Corps Singapore (@youthcorpssg)"
     ]
    ]
   }
@@ -474,7 +487,7 @@
     {
      "id": "f9",
      "t": "White school shoes",
-     "d": "Check with your school which shoes are acceptable."
+     "d": "Most schools would require white shoes. It is advisable to check with the school on the type of shoes which are acceptable."
     },
     {
      "id": "f10",
@@ -491,6 +504,22 @@
      "id": "f12",
      "t": "Tell your hostel about any allergies or diet needs",
      "d": "Do this before you arrive."
+    },
+    {
+     "id": "f13",
+     "t": "Activate your eSIM",
+     "d": "Ensure your eSIM is activated so MOE can contact you when you arrive in Singapore. For scholars without eSIM, please obtain your physical SIM card from the hostel.",
+     "go": "phone-line"
+    },
+    {
+     "id": "f14",
+     "t": "MTL Declaration",
+     "d": "Do check your email for more information."
+    },
+    {
+     "id": "f15",
+     "t": "MTL-in-Lieu Application (if necessary)",
+     "d": "Do check your email for more information."
     }
    ]
   },
@@ -501,7 +530,7 @@
    "items": [
     {
      "id": "w1",
-     "t": "Activate your eSIM",
+     "t": "Top up your eSIM",
      "d": "It's valid for 30 days. Top up every 30 days at M1 shops, 7-Eleven, Cheers or FairPrice.",
      "go": "phone-line"
     },
@@ -534,16 +563,6 @@
      "id": "w7",
      "t": "Download the MyTransport app",
      "d": "Journey planning and nearby transport services."
-    },
-    {
-     "id": "w8",
-     "t": "Lock up your valuables",
-     "d": "Don't leave your belongings unattended."
-    },
-    {
-     "id": "w9",
-     "t": "Join at least one CCA",
-     "d": "A great way to make friends."
     }
    ]
   }
@@ -551,14 +570,14 @@
  "ANNS": [
   {
    "pinned": true,
-   "date": "28 Oct 2026",
+   "date": "10 Dec 2026",
    "title": "Your eSIM is on its way",
-   "body": "The mobile service provider is emailing your eSIM and activation instructions. Check your inbox.",
+   "body": "The mobile service provider will be emailing your eSIM and activation instructions by mid-Jan 2027.",
    "go": "phone-line"
   },
   {
-   "date": "3 Nov 2026",
-   "title": "Orientation is on 30 January",
+   "date": "10 Dec 2026",
+   "title": "Welcome Lunch on 29 January",
    "body": "",
    "go": ""
   },
@@ -724,11 +743,11 @@
   {
    "name": "Pre-Arrival",
    "start": "2026-10-01",
-   "end": "2027-01-25"
+   "end": "2027-01-26"
   },
   {
    "name": "Arrival",
-   "start": "2027-01-26",
+   "start": "2027-01-27",
    "end": "2027-01-28"
   },
   {
@@ -749,38 +768,32 @@
  ],
  "EVENTS": [
   {
-   "date": "2026-10-26",
-   "label": "Late Oct",
-   "title": "eSIM and activation steps emailed to you",
-   "go": "phone-line"
-  },
-  {
    "date": "2026-12-01",
    "label": "Dec",
    "title": "MOE contacts you about your Mother Tongue Language preferences",
    "go": "education"
   },
   {
-   "date": "2027-01-18",
+   "date": "2027-01-15",
    "label": "Mid Jan",
-   "title": "Email on your school and hostel posting",
-   "go": "admin-matters"
+   "title": "Email on your SPAN, eSIM activation steps and orientation details",
+   "go": "phone-line"
   },
   {
-   "date": "2027-01-23",
+   "date": "2027-01-24",
    "label": "Before you fly",
    "title": "Submit your SG Arrival Card",
    "go": "arrival"
   },
   {
-   "date": "2027-01-26",
+   "date": "2027-01-27",
    "title": "Arrive in Singapore",
    "go": "faq-arrival"
   },
   {
-   "date": "2027-01-30",
-   "title": "Orientation",
-   "go": "feedback"
+   "date": "2027-01-29",
+   "title": "Welcome Lunch",
+   "go": ""
   },
   {
    "date": "2027-02-02",
@@ -789,9 +802,49 @@
    "go": "education"
   },
   {
+   "date": "2027-03-01",
+   "label": "March",
+   "title": "JC Orientation: More details will be sent via email.",
+   "go": ""
+  },
+  {
    "date": "2027-03-13",
    "title": "March school holidays: home leave window",
    "go": "faq-leave"
+  }
+ ],
+ "WB_INTRO": [
+  "Looking after your well-being is an important part of your journey as a student.",
+  "Taking care of your physical, social, emotional and mental well-being can help you build resilience, manage stress and adapt to new situations.",
+  "Remember, you do not have to face challenges alone. Support is available from your family, teachers, school counsellors and MOE officers whenever you need it."
+ ],
+ "WB_GROUPS": [
+  {
+   "h": "Healthy Living",
+   "icon": ":material/self_improvement:",
+   "tips": [
+    "Stay physically active, eat nutritious food and get enough sleep.",
+    "Singapore is hot and humid. Shower at least once a day.",
+    "Wash your clothes well and change them daily.",
+    "Always be mindful of being neat in appearance and appropriately attired."
+   ]
+  },
+  {
+   "h": "Building Connections",
+   "icon": ":material/diversity_3:",
+   "tips": [
+    "Stay connected with friends and family.",
+    "Make new friends by participating in activities organised for you.",
+    "Approach your teachers, peers or a school counsellor for help when necessary."
+   ]
+  },
+  {
+   "h": "Personal Growth & Success",
+   "icon": ":material/emoji_events:",
+   "tips": [
+    "Set specific goals that you want to achieve.",
+    "Learn ways to manage your time well."
+   ]
   }
  ]
 }

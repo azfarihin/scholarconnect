@@ -279,8 +279,10 @@ def page():
     posts = approved_posts()
     samples = not posts
     st.write("")
-    label("On the wall", "samples" if samples else "")
-    shown = posts or [{"note_id": f"s{k}", "to": n["to"], "message": n["msg"], "from": n["from"]} for k, n in enumerate(C.SAMPLE_NOTES)]
+    label("On the wall")
+    if samples:
+        html('<div class="wall-empty">No posts yet. Be the first to share!</div>')
+    shown = posts
     cols = st.columns(2, gap="medium")
     for k, p in enumerate(shown):
         with cols[k % 2]:

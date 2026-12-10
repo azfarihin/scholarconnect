@@ -357,12 +357,21 @@ def staff_configured():
 
 
 # ---------------- staff staying signed in ----------------
+PREVIEW_KEY = "sc_preview"
+
+
+def _queue(js, tag):
+    """Queue a browser-storage change; it runs on the next page run (see restore_staff)."""
+    ss = st.session_state
+    ss._ls_n = ss.get("_ls_n", 0) + 1
+    ss.setdefault("_ls_ops", []).append((js + "; 'done'", f"ls_{tag}_{ss._ls_n}"))
+
+
 def staff_remember(email):
     """Call after a staff member signs in: keeps them signed in on this browser for STAFF_DAYS."""
-    ss = st.session_state
-    ss.staff_signed_out = False
-    ss._staff_n = ss.get("_staff_n", 0) + 1
-    ss._staff_saving = (make_token("staff:" + clean(email), STAFF_DAYS), f"ls_staff_save_{ss._staff_n}")
+    st.session_state.staff_signed_out = False
+    tok = make_token("staff:" + clean(email), STAFF_DAYS)
+    _queue(f"localStorage.setItem({json.dumps(STAFF_KEY)}, {json.dumps(tok)})", "staff_save")
 
 
 def staff_forget():
@@ -371,26 +380,46 @@ def staff_forget():
     ss.staff_email = None
     ss.preview = None
     ss.staff_signed_out = True
-    ss._staff_n = ss.get("_staff_n", 0) + 1
-    ss._staff_clearing = f"ls_staff_clear_{ss._staff_n}"
+    _queue(f"localStorage.removeItem({json.dumps(STAFF_KEY)}); localStorage.removeItem({json.dumps(PREVIEW_KEY)})", "staff_clear")
 
 
-def restore_staff():
-    """On the staff page: save / clear / read the staff sign-in kept in this browser."""
+def preview_remember(who):
+    """Keep the staff preview through page reloads (some links reload the page)."""
+    st.session_state.preview = who
+    _queue(f"localStorage.setItem({json.dumps(PREVIEW_KEY)}, {json.dumps(json.dumps(who, default=str))})", "prev_save")
+
+
+def preview_forget():
+    st.session_state.preview = None
+    st.session_state._preview_closed = True
+    _queue(f"localStorage.removeItem({json.dumps(PREVIEW_KEY)})", "prev_clear")
+
+
+def restore_staff(read=True):
+    """Every page run: apply queued browser-storage changes, and bring back a staff sign-in
+    (and any student preview) kept in this browser, so a reload doesn't send staff to the code page."""
     ss = st.session_state
-    if ss.get("_staff_clearing"):
-        done = _browser(f"localStorage.removeItem({json.dumps(STAFF_KEY)}); 'cleared'", ss._staff_clearing)
-        if done == "cleared":
-            ss._staff_clearing = None
-    if ss.get("_staff_saving"):
-        tok, key = ss._staff_saving
-        done = _browser(f"localStorage.setItem({json.dumps(STAFF_KEY)}, {json.dumps(tok)}); 'saved'", key)
-        if done == "saved":
-            ss._staff_saving = None
-    if ss.get("staff_ok") or ss.get("staff_signed_out") or not staff_uses_code():
+    left = []
+    for js, key in ss.get("_ls_ops", []):
+        if _browser(js, key) != "done":
+            left.append((js, key))
+    ss._ls_ops = left
+    if not read or ss.get("staff_ok") or ss.get("staff_signed_out") or not staff_uses_code():
         return
-    token = _browser(f"localStorage.getItem({json.dumps(STAFF_KEY)}) || ''", "ls_staff_read") or ""
-    who = read_token(token) if token else None
+    raw = _browser(f"JSON.stringify({{s: localStorage.getItem({json.dumps(STAFF_KEY)}) || '', "
+                   f"p: localStorage.getItem({json.dumps(PREVIEW_KEY)}) || ''}})", "ls_staff_read") or ""
+    try:
+        got = json.loads(raw) if raw else {}
+    except Exception:
+        got = {}
+    who = read_token(got.get("s", "")) if got.get("s") else None
     if who and who.startswith("staff:") and who[6:] in staff_emails():
         ss.staff_ok = True
         ss.staff_email = who[6:]
+        if got.get("p") and not ss.get("preview") and not ss.get("_preview_closed"):
+            try:
+                prev = json.loads(got["p"])
+                if isinstance(prev, dict) and prev.get("stage"):
+                    ss.preview = prev
+            except Exception:
+                pass

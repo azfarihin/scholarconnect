@@ -5,6 +5,7 @@ Run locally with:  streamlit run app.py
 import streamlit as st
 
 import auth
+import storage
 import content
 import nav
 import staff
@@ -20,6 +21,7 @@ ss = st.session_state
 
 # ---------------- who is looking ----------------
 real_student = auth.current_user()          # also keeps students signed in with a cookie
+auth.restore_staff(read=real_student is None)   # staff stay signed in (and in preview) when a link reloads the page
 preview = ss.get("preview") if ss.get("staff_ok") else None
 student = preview or real_student
 ss.student = student
@@ -76,7 +78,7 @@ with st.container(key="frame"):
             html(f'<span><b>Preview:</b> you\'re seeing the site as <b>{esc(preview.get("name"))}</b> '
                  f'({esc(preview.get("stage"))}). Nothing you do here is saved.</span>')
             if st.button("Exit preview", icon=":material/close:"):
-                ss.preview = None
+                auth.preview_forget()
                 ss.go_staff = True
                 st.rerun()
 
@@ -87,8 +89,9 @@ with st.container(key="frame"):
                 views.search_box()
 
     if not on_staff_page:
-        html('<div class="pilot"><b>Pilot</b><span>This site is being tested with a small group of students. '
-             'If anything here is different from an official email, follow the email.</span></div>')
+        updated = storage.setting("updated_as_of", "10 Dec 2026")
+        html(f'<div class="pilot"><b>Pilot</b><span>This app is updated as of {esc(updated)}. If the information or deadlines '
+             'here are different from the emails sent by the MOE Pastoral Team, please follow the emails.</span></div>')
 
 # Count each page visit once (for Reports)
 if student is not None and not on_staff_page and ss.get("_last_view") != page.title:

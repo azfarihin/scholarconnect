@@ -61,6 +61,8 @@ CHAPTER_BY_ID = {c["id"]: c for c in CHAPTERS}
 
 TIPS = _RAW["TIPS"]
 RESOURCES = _RAW["RESOURCES"]
+WB_INTRO = _RAW["WB_INTRO"]
+WB_GROUPS = _RAW["WB_GROUPS"]
 CHECKLISTS = _RAW["CHECK"]
 POLLS = [{k: v for k, v in p.items() if k != "base"} for p in _RAW["POLLS"]]
 FORMS = _RAW["FORMS"]
@@ -146,7 +148,7 @@ for c in CHAPTERS:
     for i, q in enumerate(c.get("faqs") or []):
         INDEX.append({"ch": c["id"], "open": i, "where": c["title"], "head": q["q"], "text": plain(q["a"])})
 INDEX.append({"ch": None, "page": "wellbeing", "open": None, "where": "Well-being", "head": "Your well-being matters!",
-              "text": " ".join(TIPS)})
+              "text": " ".join(WB_INTRO + TIPS + [r["h"] for r in RESOURCES])})
 
 
 def search(q, limit=6):

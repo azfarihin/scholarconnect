@@ -202,6 +202,10 @@ def poll(p):
 
 
 # ---------------- pages ----------------
+SHOW_EMAILS = False
+SHOW_PHOTOS = True
+
+
 def home():
     init_state()
     i, names = stage_index()
@@ -219,7 +223,7 @@ def home():
     if nudges:
         st.write("")
         with st.container(key="nudges"):
-            label(f"Things to do now ({len(nudges)})", "sample" if n_sample else "")
+            label(f"Things to do now ({len(nudges)})")
             html("".join(f'<div class="nudge"><span class="nudge-i">!</span><span>{esc(n["message"])}</span></div>' for n in nudges))
             st.page_link(nav.PAGES["checklist"], label="Tick them off in my checklist", icon=":material/edit:")
 
@@ -263,7 +267,7 @@ def home():
     anns.sort(key=lambda a: a.get("pinned", "").strip().lower() != "yes")
     if anns:
         st.write("")
-        label("Announcements", "sample" if ann_sample else "")
+        label("Announcements")
         cards = ""
         for a in anns:
             pinned = a.get("pinned", "").strip().lower() == "yes"
@@ -284,12 +288,16 @@ def home():
     with c1:
         poll(C.POLLS[0])
     with c2:
-        label("Life here", "photos coming soon")
-        html('<div class="photos">' + "".join(f'<figure class="polaroid"><div class="ph">photo</div><figcaption>{esc(p)}</figcaption></figure>' for p in C.PHOTOS) + "</div>")
+        if SHOW_PHOTOS:   # placeholder photos hidden until real photos are ready
+            label("Life here", "photos coming soon")
+            html('<div class="photos">' + "".join(f'<figure class="polaroid"><div class="ph">photo</div><figcaption>{esc(p)}</figcaption></figure>' for p in C.PHOTOS) + "</div>")
+        else:
+            poll(C.POLLS[1])
 
-    st.write("")
-    label("Emails you may have missed", "sample")
-    html('<div class="edms">' + "".join(f'<a class="edm" href="{C.route(e["go"])}" target="_self"><b>{esc(e["title"])}</b><small>{esc(e["sub"])}</small></a>' for e in C.EDMS) + "</div>")
+    if SHOW_EMAILS:   # hidden for now (Pastoral feedback, Dec 2026); set to True to bring it back
+        st.write("")
+        label("Emails you may have missed")
+        html('<div class="edms">' + "".join(f'<a class="edm" href="{C.route(e["go"])}" target="_self"><b>{esc(e["title"])}</b><small>{esc(e["sub"])}</small></a>' for e in C.EDMS) + "</div>")
 
     st.write("")
     with st.container(key="teaser_home"):
@@ -379,27 +387,33 @@ def checklist():
 
 
 def wellbeing():
-    html("""<h1 class="hs-h1">Well-being</h1>
-    <div class="calm"><b class="t">Your well-being matters!</b>
-    <p>Looking after your personal well-being is important.</p>
-    <p>By taking good care of your physical, social, emotional and mental well-being, you will be better able to manage stress and anxiety and achieve personal success.</p>
-    <p>Scroll down for some ways you can take care of your well-being.</p></div>""")
+    from urllib.parse import quote
+    intro = "".join(f"<p>{esc(t)}</p>" for t in C.WB_INTRO)
+    html(f"""<h1 class="hs-h1">Well-being</h1>
+    <div class="calm"><b class="t">Your well-being matters!</b>{intro}</div>""")
     st.write("")
-    c1, c2 = st.columns([3, 2], gap="medium")
-    with c1:
-        label("Small things that help")
-        html('<ul class="tips">' + "".join(f'<li><span class="h">♥</span><span>{esc(t)}</span></li>' for t in C.TIPS) + "</ul>")
-    with c2:
-        label("Resources")
-        for k, r in enumerate(C.RESOURCES):
-            with st.container(key=f"card_res_wb_{k}"):
-                links = "".join(f'<li><a href="{l[0]}" target="_blank">{esc(l[1])}</a></li>' for l in r["links"])
-                html(f'<b style="font-family:var(--f-display)">{esc(r["h"])}</b><ul style="margin:.3rem 0 0">{links}</ul>')
+    label("Here are some ways you can take care of your well-being")
+    cols = st.columns(len(C.WB_GROUPS), gap="small")
+    for k, (col, g) in enumerate(zip(cols, C.WB_GROUPS)):
+        with col, st.container(key=f"card_wbg_{k}"):
+            st.markdown(f"#### {g['icon']} {g['h']}")
+            html('<ul class="wb-tips">' + "".join(f"<li>{esc(t)}</li>" for t in g["tips"]) + "</ul>")
+    st.write("")
+    label("Resources")
+    rcols = st.columns(2, gap="small")
+    for k, r in enumerate(C.RESOURCES):
+        with rcols[k % 2], st.container(key=f"card_res_wb_{k}"):
+            links = "".join(f'<li><a href="{esc(l[0])}" target="_blank" rel="noopener">{esc(l[1])}</a></li>' for l in r["links"])
+            html(f'<b style="font-family:var(--f-display)">{esc(r["h"])}</b><ul style="margin:.3rem 0 0">{links}</ul>')
+    wa = "https://api.whatsapp.com/send/?phone=6566691771&text=" + quote("Hello, I would like to chat with a counsellor.") + "&type=phone_number&app_absent=0"
     with st.container(key="card_talk"):
-        label("Need to talk to someone now?")
-        html("""<div class="help"><div><span>Samaritans of Singapore (SOS), 24 hours</span><b>1800 221 4444</b></div>
-        <div><span>TOUCHline (Counselling), 9am - 6pm weekdays</span><b>1800 377 2252</b></div></div>
-        <p style="margin:0;font-size:.92rem;color:var(--ink-soft)">You can also speak to your teachers, hostel staff or a school counsellor.</p>""")
+        label("Additional helplines")
+        html(f"""<p style="margin:0 0 .6rem">Chat with <a href="https://mindline.sg/home?wysa-tool-id=default" target="_blank" rel="noopener">Wysa</a>
+        or <a href="{wa}" target="_blank" rel="noopener">National Mindline</a> (WhatsApp).</p>
+        <div class="help"><div><span>Need to speak to someone? National Mindline</span><b><a href="tel:1771">1771</a></b></div>
+        <div><span>Samaritans of Singapore (SOS)</span><b><a href="tel:1767">1767</a></b></div>
+        <div><span>Immediate harm: 24-hour emergency medical services</span><b><a href="tel:995">995</a></b></div></div>
+        <p style="margin:0;font-size:.92rem;color:var(--ink-soft)">If you or someone you know is in immediate harm, call 995 or approach your nearest A&amp;E.</p>""")
 
 
 def form_done(form_id):
@@ -421,7 +435,7 @@ def form_done(form_id):
 def contact_block():
     email = contact_email()
     if email:
-        return (f'<p style="margin:0"><b>Email the Pastoral team:</b> <span class="copy"><code>{esc(email)}</code></span></p>')
+        return (f'<p style="margin:0"><b>Email the Pastoral team:</b> <a class="contact-mail" href="mailto:{esc(email)}">{esc(email)}</a></p>')
     return '<p style="margin:0"><b>Email the Pastoral team:</b> the address will be added here soon.</p>'
 
 
@@ -524,6 +538,14 @@ def login():
     _welcome_rotator()
     html('<p class="hs-lede" style="text-align:center;margin-bottom:1rem">Your companion for settling in to Singapore.</p>')
     ss = st.session_state
+    if ss.get("staff_ok"):
+        with st.container(key="card_login"):
+            html('<p style="margin:0 0 .6rem"><b>You\'re signed in as staff.</b><br>To see what students see, '
+                 'use <b>View as a student</b> in the staff area.</p>')
+            if st.button("Go to staff area", type="primary", icon=":material/lock:"):
+                ss.go_staff = True
+                st.rerun()
+        return
     step = ss.get("login_step", "email")
     with st.container(key="card_login"):
         if step == "email":

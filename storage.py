@@ -28,6 +28,7 @@ TABLES = {
     "events": ["date", "label", "title", "link"],
     "stage_log": ["changed_at", "staff", "email", "name", "from_stage", "to_stage"],
     "activity": ["ts", "email", "page", "action", "detail"],
+    "settings": ["key", "value", "updated_at", "updated_by"],
 }
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
@@ -281,6 +282,18 @@ def delete_rows(name, key, value):
             df = _read_raw(name)
             df[df[key] != target].to_csv(_csv(name), index=False)
     read.clear()
+
+
+def setting(key, default=""):
+    """A single site setting saved by staff (e.g. the 'updated as of' date)."""
+    try:
+        df = read("settings")
+        hit = df[df["key"] == key]
+        if not hit.empty and str(hit.iloc[-1]["value"]).strip():
+            return str(hit.iloc[-1]["value"]).strip()
+    except Exception:
+        pass
+    return default
 
 
 def content(name, defaults):

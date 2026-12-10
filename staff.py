@@ -249,13 +249,26 @@ def preview_section():
                "school_level": "JC1", "school": "", "hostel": "", "nationality": "", "scholarship_type": ""}
     who["stage"] = _stage_of(who)
     if st.button("Start preview", type="primary", icon=":material/visibility:"):
-        st.session_state.preview = who
+        auth.preview_remember(who)
+        st.session_state._preview_closed = False
         st.session_state.go_home = True
         st.rerun()
 
 
 def announcements_section():
     st.subheader("Announcements & nudges")
+    with st.container(border=True):
+        st.markdown("**\"Updated as of\" date** in the yellow banner at the top of every student page")
+        cur = storage.setting("updated_as_of", "10 Dec 2026")
+        a, b = st.columns([3, 1], vertical_alignment="bottom")
+        new = a.text_input("Updated as of", value=cur, key="upd_asof", help="For example: 10 Dec 2026. Change it whenever you update the content.")
+        if b.button("Save date", key="save_asof"):
+            if new.strip():
+                storage.upsert("settings", "key", {"key": "updated_as_of", "value": new.strip(), "updated_at": now_iso(),
+                                                   "updated_by": _who()})
+                st.success(f"Saved. The banner now says: updated as of {new.strip()}.")
+            else:
+                st.error("Please type a date.")
     st.markdown("**Announcements** show on Home.")
     ed = _editor("announcements", C.DEFAULT_ANNOUNCEMENTS,
                  "Link: a guide section (e.g. phone-line, faq-leave) or a page (checklist, wellbeing, feedback, thanks). "
@@ -500,7 +513,6 @@ def page():
         st.warning("Staff sign-in isn't set up yet. Add the staff emails (staff_emails) to the app's secrets. See README.md.")
         return
     ss = st.session_state
-    auth.restore_staff()   # keeps staff signed in across refreshes on this browser
     if not ss.get("staff_ok"):
         _staff_sign_in()
         return
